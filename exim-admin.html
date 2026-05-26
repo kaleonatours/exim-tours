@@ -1,0 +1,829 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>EXIM Tours — Panel Admina</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;700&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --sand: #F5E6C8;
+    --terracotta: #C4622D;
+    --deep: #1A1208;
+    --gold: #D4A843;
+    --cream: #FDF6E9;
+    --muted: #8B7355;
+    --success: #4A7C59;
+    --bg: #F0EBE1;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    font-family: 'DM Sans', sans-serif;
+    background: var(--bg);
+    color: var(--deep);
+    min-height: 100vh;
+  }
+
+  /* HEADER */
+  header {
+    background: var(--deep);
+    padding: 16px 20px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .logo {
+    font-family: 'Playfair Display', serif;
+    color: var(--gold);
+    font-size: 1.4rem;
+    font-weight: 700;
+  }
+  .logo span { color: white; font-weight: 400; }
+  .admin-badge {
+    margin-left: auto;
+    background: var(--terracotta);
+    color: white;
+    font-size: 0.7rem;
+    font-weight: 600;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    padding: 4px 10px;
+    border-radius: 20px;
+  }
+
+  /* TABS */
+  .tabs {
+    display: flex;
+    background: white;
+    border-bottom: 2px solid var(--sand);
+    overflow-x: auto;
+  }
+  .tab {
+    padding: 14px 20px;
+    font-size: 0.85rem;
+    font-weight: 500;
+    color: var(--muted);
+    cursor: pointer;
+    white-space: nowrap;
+    border-bottom: 2px solid transparent;
+    margin-bottom: -2px;
+    transition: all 0.2s;
+  }
+  .tab.active {
+    color: var(--terracotta);
+    border-bottom-color: var(--terracotta);
+    font-weight: 600;
+  }
+
+  /* PANELS */
+  .panel { display: none; padding: 16px; }
+  .panel.active { display: block; }
+
+  /* STATS ROW */
+  .stats-row {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 10px;
+    margin-bottom: 16px;
+  }
+  .stat-card {
+    background: white;
+    border-radius: 12px;
+    padding: 14px;
+    text-align: center;
+  }
+  .stat-num {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.8rem;
+    font-weight: 700;
+    color: var(--terracotta);
+  }
+  .stat-label {
+    font-size: 0.72rem;
+    color: var(--muted);
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    margin-top: 2px;
+  }
+
+  /* FORM CARD */
+  .form-card {
+    background: white;
+    border-radius: 16px;
+    padding: 20px;
+    margin-bottom: 16px;
+  }
+  .form-card h2 {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.1rem;
+    margin-bottom: 16px;
+    padding-bottom: 12px;
+    border-bottom: 1px solid var(--sand);
+    color: var(--deep);
+  }
+
+  .form-row { margin-bottom: 13px; }
+  .form-row label {
+    display: block;
+    font-size: 0.72rem;
+    font-weight: 600;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin-bottom: 5px;
+  }
+  .form-row input, .form-row select {
+    width: 100%;
+    padding: 11px 13px;
+    border: 1.5px solid var(--sand);
+    border-radius: 10px;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 0.95rem;
+    color: var(--deep);
+    background: var(--cream);
+    outline: none;
+    transition: border-color 0.2s;
+  }
+  .form-row input:focus, .form-row select:focus {
+    border-color: var(--terracotta);
+  }
+
+  .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .grid-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 8px; }
+
+  .counter-box {
+    background: var(--cream);
+    border: 1.5px solid var(--sand);
+    border-radius: 10px;
+    padding: 10px 8px;
+    text-align: center;
+  }
+  .counter-box label {
+    font-size: 0.65rem;
+    letter-spacing: 0.5px;
+    color: var(--muted);
+    display: block;
+    margin-bottom: 2px;
+    text-transform: uppercase;
+  }
+  .counter-box .sub {
+    font-size: 0.58rem;
+    color: var(--muted);
+    opacity: 0.7;
+    margin-bottom: 5px;
+  }
+  .counter {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+  }
+  .counter button {
+    width: 26px; height: 26px;
+    border: none;
+    background: var(--terracotta);
+    color: white;
+    border-radius: 50%;
+    font-size: 1rem;
+    cursor: pointer;
+    display: flex; align-items: center; justify-content: center;
+  }
+  .counter span {
+    font-weight: 700;
+    font-size: 1.1rem;
+    min-width: 18px;
+    text-align: center;
+  }
+
+  .summary-box {
+    background: var(--sand);
+    border-radius: 10px;
+    padding: 13px;
+    margin: 14px 0;
+  }
+  .sum-row {
+    display: flex;
+    justify-content: space-between;
+    font-size: 0.85rem;
+    margin-bottom: 4px;
+  }
+  .sum-row.total {
+    border-top: 1px solid rgba(139,115,85,0.3);
+    margin-top: 8px;
+    padding-top: 8px;
+    font-weight: 700;
+    font-size: 1rem;
+  }
+
+  .btn-primary {
+    width: 100%;
+    padding: 15px;
+    background: var(--terracotta);
+    color: white;
+    border: none;
+    border-radius: 12px;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 1rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background 0.2s;
+  }
+  .btn-primary:hover { background: var(--deep); }
+
+  /* RESERVATIONS LIST */
+  .res-filters {
+    display: flex;
+    gap: 8px;
+    margin-bottom: 12px;
+    overflow-x: auto;
+    padding-bottom: 4px;
+  }
+  .filter-btn {
+    padding: 6px 14px;
+    border: 1.5px solid var(--sand);
+    background: white;
+    border-radius: 20px;
+    font-size: 0.78rem;
+    font-weight: 500;
+    cursor: pointer;
+    white-space: nowrap;
+    color: var(--muted);
+    transition: all 0.2s;
+  }
+  .filter-btn.active {
+    background: var(--terracotta);
+    border-color: var(--terracotta);
+    color: white;
+  }
+
+  .res-card {
+    background: white;
+    border-radius: 12px;
+    padding: 14px;
+    margin-bottom: 10px;
+    border-left: 3px solid var(--gold);
+  }
+  .res-card.admin-entry { border-left-color: var(--terracotta); }
+  .res-card.client-entry { border-left-color: var(--success); }
+
+  .res-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    margin-bottom: 8px;
+  }
+  .res-name {
+    font-weight: 600;
+    font-size: 0.95rem;
+  }
+  .res-tour {
+    font-size: 0.78rem;
+    color: var(--muted);
+    margin-top: 2px;
+  }
+  .res-price {
+    font-weight: 700;
+    color: var(--terracotta);
+    font-size: 1rem;
+  }
+  .res-details {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-top: 6px;
+  }
+  .res-tag {
+    background: var(--sand);
+    padding: 3px 8px;
+    border-radius: 6px;
+    font-size: 0.72rem;
+    color: var(--deep);
+  }
+  .res-source {
+    font-size: 0.65rem;
+    color: var(--muted);
+    margin-top: 6px;
+  }
+
+  /* SPOTS OVERVIEW */
+  .tour-spot-card {
+    background: white;
+    border-radius: 12px;
+    padding: 14px;
+    margin-bottom: 10px;
+  }
+  .spot-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 8px;
+  }
+  .spot-name { font-weight: 600; font-size: 0.95rem; }
+  .spot-count {
+    font-weight: 700;
+    font-size: 0.9rem;
+    color: var(--terracotta);
+  }
+  .bar-bg {
+    height: 6px;
+    background: var(--sand);
+    border-radius: 3px;
+    overflow: hidden;
+  }
+  .bar-fill {
+    height: 100%;
+    background: var(--success);
+    border-radius: 3px;
+    transition: width 0.5s;
+  }
+  .bar-fill.low { background: var(--terracotta); }
+  .spot-meta {
+    display: flex;
+    justify-content: space-between;
+    font-size: 0.72rem;
+    color: var(--muted);
+    margin-top: 4px;
+  }
+
+  /* SUCCESS TOAST */
+  .toast {
+    position: fixed;
+    bottom: 24px;
+    left: 50%;
+    transform: translateX(-50%) translateY(100px);
+    background: var(--success);
+    color: white;
+    padding: 12px 24px;
+    border-radius: 30px;
+    font-weight: 600;
+    font-size: 0.9rem;
+    z-index: 300;
+    transition: transform 0.3s;
+    white-space: nowrap;
+  }
+  .toast.show { transform: translateX(-50%) translateY(0); }
+
+  .empty-state {
+    text-align: center;
+    padding: 32px 20px;
+    color: var(--muted);
+  }
+  .empty-state .icon { font-size: 2.5rem; margin-bottom: 8px; }
+  .empty-state p { font-size: 0.9rem; }
+
+  .error-msg {
+    background: #fde8e8;
+    color: #c0392b;
+    padding: 10px 14px;
+    border-radius: 8px;
+    font-size: 0.85rem;
+    margin-bottom: 12px;
+    display: none;
+  }
+  .error-msg.show { display: block; }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="logo">EXIM <span>tours</span></div>
+  <div class="admin-badge">Panel Admina</div>
+</header>
+
+<div class="tabs">
+  <div class="tab active" onclick="switchTab('dashboard')">📊 Przegląd</div>
+  <div class="tab" onclick="switchTab('add')">➕ Dodaj rezerwację</div>
+  <div class="tab" onclick="switchTab('list')">📋 Lista rezerwacji</div>
+  <div class="tab" onclick="switchTab('spots')">🪑 Wolne miejsca</div>
+</div>
+
+<!-- DASHBOARD -->
+<div class="panel active" id="panel-dashboard">
+  <div class="stats-row">
+    <div class="stat-card">
+      <div class="stat-num" id="statTotal">0</div>
+      <div class="stat-label">Rezerwacji dziś</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-num" id="statPersons">0</div>
+      <div class="stat-label">Osób dziś</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-num" id="statRevenue">0€</div>
+      <div class="stat-label">Przychód dziś</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-num" id="statTotal7">0</div>
+      <div class="stat-label">Rezerwacji (7 dni)</div>
+    </div>
+  </div>
+
+  <div class="form-card">
+    <h2>📅 Najbliższe wycieczki</h2>
+    <div id="upcomingList">
+      <div class="empty-state">
+        <div class="icon">🌴</div>
+        <p>Brak nadchodzących rezerwacji</p>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ADD RESERVATION -->
+<div class="panel" id="panel-add">
+  <div class="form-card">
+    <h2>➕ Dodaj rezerwację</h2>
+    <div class="error-msg" id="addError"></div>
+
+    <div class="form-row">
+      <label>Wycieczka</label>
+      <select id="addTour" onchange="updateAddSummary()">
+        <option value="">— wybierz —</option>
+        <option value="marrakesz-premium|120|16">Marrakesz Premium — 120€</option>
+        <option value="marrakesz-classic|75|40">Marrakesz Classic — 75€</option>
+        <option value="taroudant|65|16">Taroudant & Tiout — 65€</option>
+        <option value="tamri-sunset|45|16">Tamri Sunset — 45€</option>
+        <option value="rejs|55|16">Rejs Łodzią — 55€</option>
+        <option value="quady|59|16">Quady — 59€</option>
+        <option value="wielbłady|30|16">Wielbłądy — 30€</option>
+        <option value="city-tour|25|16">Agadir City Tour — 25€</option>
+        <option value="crocoparc|25|16">Crocoparc — 25€</option>
+        <option value="hammam|40|16">Hammam — 40€</option>
+        <option value="wieczor|55|16">Wieczór Marokański — 55€</option>
+      </select>
+    </div>
+
+    <div class="grid-2">
+      <div class="form-row">
+        <label>Data</label>
+        <input type="date" id="addDate">
+      </div>
+      <div class="form-row">
+        <label>Nr pokoju</label>
+        <input type="text" id="addRoom" placeholder="np. 214">
+      </div>
+    </div>
+
+    <div class="form-row">
+      <label>Imię i nazwisko</label>
+      <input type="text" id="addName" placeholder="Jan Kowalski">
+    </div>
+
+    <div class="form-row">
+      <label>Hotel</label>
+      <input type="text" id="addHotel" placeholder="Nazwa hotelu">
+    </div>
+
+    <div class="form-row">
+      <label>Liczba osób</label>
+      <div class="grid-3">
+        <div class="counter-box">
+          <label>Dorośli</label>
+          <div class="sub">13+ lat</div>
+          <div class="counter">
+            <button onclick="adminCount('adults',-1)">−</button>
+            <span id="aAdults">1</span>
+            <button onclick="adminCount('adults',1)">+</button>
+          </div>
+        </div>
+        <div class="counter-box">
+          <label>Dzieci</label>
+          <div class="sub">2–12 (75%)</div>
+          <div class="counter">
+            <button onclick="adminCount('children',-1)">−</button>
+            <span id="aChildren">0</span>
+            <button onclick="adminCount('children',1)">+</button>
+          </div>
+        </div>
+        <div class="counter-box">
+          <label>Niemowlęta</label>
+          <div class="sub">0–2 (gratis)</div>
+          <div class="counter">
+            <button onclick="adminCount('infants',-1)">−</button>
+            <span id="aInfants">0</span>
+            <button onclick="adminCount('infants',1)">+</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="form-row">
+      <label>Notatka (opcjonalnie)</label>
+      <input type="text" id="addNote" placeholder="np. specjalne życzenia, wpłacono gotówką...">
+    </div>
+
+    <div class="summary-box" id="addSummary" style="display:none">
+      <div class="sum-row"><span>Dorośli</span><span id="sSumAdults">—</span></div>
+      <div class="sum-row"><span>Dzieci (75%)</span><span id="sSumChildren">—</span></div>
+      <div class="sum-row"><span>Niemowlęta</span><span>Gratis</span></div>
+      <div class="sum-row"><span>Zajmowane miejsca</span><span id="sSumSpots">—</span></div>
+      <div class="sum-row total"><span>Razem</span><span id="sSumTotal">—</span></div>
+    </div>
+
+    <button class="btn-primary" onclick="addReservation()">Zapisz rezerwację</button>
+  </div>
+</div>
+
+<!-- LIST -->
+<div class="panel" id="panel-list">
+  <div class="res-filters">
+    <div class="filter-btn active" onclick="filterRes('all', this)">Wszystkie</div>
+    <div class="filter-btn" onclick="filterRes('today', this)">Dziś</div>
+    <div class="filter-btn" onclick="filterRes('upcoming', this)">Nadchodzące</div>
+    <div class="filter-btn" onclick="filterRes('admin', this)">Moje wpisy</div>
+    <div class="filter-btn" onclick="filterRes('client', this)">Od klientów</div>
+  </div>
+  <div id="resList"></div>
+</div>
+
+<!-- SPOTS -->
+<div class="panel" id="panel-spots">
+  <div class="form-row" style="margin-bottom:12px">
+    <label>Sprawdź datę</label>
+    <input type="date" id="spotsDate" onchange="renderSpots()">
+  </div>
+  <div id="spotsList"></div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+// ============================================================
+// DANE (w docelowej wersji z Google Sheets)
+// ============================================================
+
+const TOURS_DATA = [
+  { id: 'marrakesz-premium', name: 'Marrakesz Premium', price: 120, max: 16 },
+  { id: 'marrakesz-classic', name: 'Marrakesz Classic', price: 75, max: 40 },
+  { id: 'taroudant', name: 'Taroudant & Tiout', price: 65, max: 16 },
+  { id: 'tamri-sunset', name: 'Tamri Sunset', price: 45, max: 16 },
+  { id: 'rejs', name: 'Rejs Łodzią', price: 55, max: 16 },
+  { id: 'quady', name: 'Quady', price: 59, max: 16 },
+  { id: 'wielbłady', name: 'Wielbłądy', price: 30, max: 16 },
+  { id: 'city-tour', name: 'Agadir City Tour', price: 25, max: 16 },
+  { id: 'crocoparc', name: 'Crocoparc', price: 25, max: 16 },
+  { id: 'hammam', name: 'Hammam', price: 40, max: 16 },
+  { id: 'wieczor', name: 'Wieczór Marokański', price: 55, max: 16 },
+];
+
+// Lokalne przechowywanie danych (localStorage zastąpimy Google Sheets)
+let reservations = JSON.parse(localStorage.getItem('exim_reservations') || '[]');
+
+function saveData() {
+  localStorage.setItem('exim_reservations', JSON.stringify(reservations));
+}
+
+// ============================================================
+// COUNTERS
+// ============================================================
+let aCounts = { adults: 1, children: 0, infants: 0 };
+
+function adminCount(type, delta) {
+  aCounts[type] = Math.max(type === 'adults' ? 1 : 0, aCounts[type] + delta);
+  document.getElementById('a' + type.charAt(0).toUpperCase() + type.slice(1)).textContent = aCounts[type];
+  updateAddSummary();
+}
+
+function updateAddSummary() {
+  const val = document.getElementById('addTour').value;
+  if (!val) return;
+  const [,priceStr] = val.split('|');
+  const price = parseInt(priceStr);
+  const childPrice = Math.round(price * 0.75);
+  const total = (aCounts.adults * price) + (aCounts.children * childPrice);
+  const spots = aCounts.adults + aCounts.children;
+
+  document.getElementById('sSumAdults').textContent = `${aCounts.adults} × ${price}€ = ${aCounts.adults * price}€`;
+  document.getElementById('sSumChildren').textContent = `${aCounts.children} × ${childPrice}€ = ${aCounts.children * childPrice}€`;
+  document.getElementById('sSumSpots').textContent = spots;
+  document.getElementById('sSumTotal').textContent = `${total}€`;
+  document.getElementById('addSummary').style.display = 'block';
+}
+
+// ============================================================
+// ADD RESERVATION
+// ============================================================
+function addReservation() {
+  const errEl = document.getElementById('addError');
+  errEl.classList.remove('show');
+
+  const tourVal = document.getElementById('addTour').value;
+  const date = document.getElementById('addDate').value;
+  const name = document.getElementById('addName').value.trim();
+  const hotel = document.getElementById('addHotel').value.trim();
+  const room = document.getElementById('addRoom').value.trim();
+  const note = document.getElementById('addNote').value.trim();
+
+  if (!tourVal || !date || !name || !hotel || !room) {
+    errEl.textContent = 'Uzupełnij wszystkie wymagane pola.';
+    errEl.classList.add('show');
+    return;
+  }
+
+  const [tourId, priceStr] = tourVal.split('|');
+  const price = parseInt(priceStr);
+  const childPrice = Math.round(price * 0.75);
+  const total = (aCounts.adults * price) + (aCounts.children * childPrice);
+  const tourName = TOURS_DATA.find(t => t.id === tourId)?.name || tourId;
+
+  const res = {
+    id: 'ADM' + Date.now(),
+    source: 'admin',
+    tourId,
+    tourName,
+    date,
+    name,
+    hotel,
+    room,
+    adults: aCounts.adults,
+    children: aCounts.children,
+    infants: aCounts.infants,
+    total,
+    note,
+    createdAt: new Date().toISOString()
+  };
+
+  reservations.push(res);
+  saveData();
+
+  // Reset
+  document.getElementById('addTour').value = '';
+  document.getElementById('addDate').value = '';
+  document.getElementById('addName').value = '';
+  document.getElementById('addHotel').value = '';
+  document.getElementById('addRoom').value = '';
+  document.getElementById('addNote').value = '';
+  aCounts = { adults: 1, children: 0, infants: 0 };
+  ['Adults','Children','Infants'].forEach(t => document.getElementById('a'+t).textContent = t==='Adults'?1:0);
+  document.getElementById('addSummary').style.display = 'none';
+
+  showToast('✅ Rezerwacja zapisana!');
+  updateDashboard();
+  switchTab('list');
+}
+
+// ============================================================
+// RENDER LIST
+// ============================================================
+let currentFilter = 'all';
+
+function filterRes(filter, el) {
+  currentFilter = filter;
+  document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+  el.classList.add('active');
+  renderList();
+}
+
+function renderList() {
+  const container = document.getElementById('resList');
+  const today = new Date().toISOString().split('T')[0];
+
+  let filtered = [...reservations];
+  if (currentFilter === 'today') filtered = filtered.filter(r => r.date === today);
+  if (currentFilter === 'upcoming') filtered = filtered.filter(r => r.date >= today);
+  if (currentFilter === 'admin') filtered = filtered.filter(r => r.source === 'admin');
+  if (currentFilter === 'client') filtered = filtered.filter(r => r.source === 'client');
+
+  filtered.sort((a,b) => a.date.localeCompare(b.date));
+
+  if (!filtered.length) {
+    container.innerHTML = `<div class="empty-state"><div class="icon">📋</div><p>Brak rezerwacji</p></div>`;
+    return;
+  }
+
+  container.innerHTML = filtered.map(r => `
+    <div class="res-card ${r.source === 'admin' ? 'admin-entry' : 'client-entry'}">
+      <div class="res-header">
+        <div>
+          <div class="res-name">${r.name}</div>
+          <div class="res-tour">${r.tourName}</div>
+        </div>
+        <div class="res-price">${r.total}€</div>
+      </div>
+      <div class="res-details">
+        <span class="res-tag">📅 ${formatDate(r.date)}</span>
+        <span class="res-tag">🏨 ${r.hotel}</span>
+        <span class="res-tag">🚪 pok. ${r.room}</span>
+        <span class="res-tag">👥 ${r.adults + r.children + r.infants} os.</span>
+        ${r.note ? `<span class="res-tag">📝 ${r.note}</span>` : ''}
+      </div>
+      <div class="res-source">${r.source === 'admin' ? '✏️ Wpisano ręcznie' : '🌐 Rezerwacja online'} • ID: ${r.id}</div>
+    </div>
+  `).join('');
+}
+
+// ============================================================
+// SPOTS
+// ============================================================
+function renderSpots() {
+  const date = document.getElementById('spotsDate').value;
+  const container = document.getElementById('spotsList');
+
+  const dayRes = reservations.filter(r => r.date === date);
+
+  container.innerHTML = TOURS_DATA.map(tour => {
+    const booked = dayRes.filter(r => r.tourId === tour.id)
+      .reduce((sum, r) => sum + r.adults + r.children, 0);
+    const remaining = tour.max - booked;
+    const pct = Math.round((booked / tour.max) * 100);
+    const isLow = remaining <= 3;
+
+    return `
+      <div class="tour-spot-card">
+        <div class="spot-header">
+          <div class="spot-name">${tour.name}</div>
+          <div class="spot-count">${remaining}/${tour.max}</div>
+        </div>
+        <div class="bar-bg">
+          <div class="bar-fill ${isLow ? 'low' : ''}" style="width:${pct}%"></div>
+        </div>
+        <div class="spot-meta">
+          <span>Zajęte: ${booked}</span>
+          <span>${remaining <= 0 ? '🔴 PEŁNE' : isLow ? '🟡 Ostatnie miejsca' : '🟢 Dostępne'}</span>
+        </div>
+      </div>`;
+  }).join('');
+}
+
+// ============================================================
+// DASHBOARD
+// ============================================================
+function updateDashboard() {
+  const today = new Date().toISOString().split('T')[0];
+  const week = new Date();
+  week.setDate(week.getDate() + 7);
+  const weekStr = week.toISOString().split('T')[0];
+
+  const todayRes = reservations.filter(r => r.date === today);
+  const weekRes = reservations.filter(r => r.date >= today && r.date <= weekStr);
+
+  document.getElementById('statTotal').textContent = todayRes.length;
+  document.getElementById('statPersons').textContent = todayRes.reduce((s,r) => s + r.adults + r.children + r.infants, 0);
+  document.getElementById('statRevenue').textContent = todayRes.reduce((s,r) => s + r.total, 0) + '€';
+  document.getElementById('statTotal7').textContent = weekRes.length;
+
+  // Upcoming
+  const upcoming = reservations.filter(r => r.date >= today)
+    .sort((a,b) => a.date.localeCompare(b.date))
+    .slice(0, 5);
+
+  const upEl = document.getElementById('upcomingList');
+  if (!upcoming.length) {
+    upEl.innerHTML = `<div class="empty-state"><div class="icon">🌴</div><p>Brak nadchodzących rezerwacji</p></div>`;
+  } else {
+    upEl.innerHTML = upcoming.map(r => `
+      <div style="display:flex;justify-content:space-between;padding:8px 0;border-bottom:1px solid var(--sand);font-size:0.85rem">
+        <div>
+          <strong>${r.name}</strong><br>
+          <span style="color:var(--muted);font-size:0.75rem">${r.tourName} • ${r.hotel}</span>
+        </div>
+        <div style="text-align:right">
+          <div style="font-weight:600;color:var(--terracotta)">${r.total}€</div>
+          <div style="color:var(--muted);font-size:0.72rem">${formatDate(r.date)}</div>
+        </div>
+      </div>
+    `).join('');
+  }
+}
+
+// ============================================================
+// HELPERS
+// ============================================================
+function switchTab(name) {
+  document.querySelectorAll('.tab').forEach((t,i) => {
+    t.classList.toggle('active', ['dashboard','add','list','spots'][i] === name);
+  });
+  document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
+  document.getElementById('panel-' + name).classList.add('active');
+  if (name === 'list') renderList();
+  if (name === 'spots') {
+    const today = new Date().toISOString().split('T')[0];
+    document.getElementById('spotsDate').value = today;
+    renderSpots();
+  }
+  if (name === 'dashboard') updateDashboard();
+}
+
+function formatDate(str) {
+  if (!str) return '';
+  const d = new Date(str + 'T12:00:00');
+  return d.toLocaleDateString('pl-PL', { day: 'numeric', month: 'short', year: 'numeric' });
+}
+
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), 3000);
+}
+
+// Set today as default date
+const today = new Date().toISOString().split('T')[0];
+document.getElementById('addDate').value = today;
+
+updateDashboard();
+</script>
+</body>
+</html>
