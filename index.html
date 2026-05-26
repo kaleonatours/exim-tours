@@ -1,0 +1,738 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>EXIM Tours – Rezerwacja Wycieczek</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;700&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --sand: #F5E6C8;
+    --terracotta: #C4622D;
+    --deep: #1A1208;
+    --gold: #D4A843;
+    --cream: #FDF6E9;
+    --muted: #8B7355;
+    --success: #4A7C59;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    font-family: 'DM Sans', sans-serif;
+    background: var(--cream);
+    color: var(--deep);
+    min-height: 100vh;
+  }
+
+  /* HEADER */
+  header {
+    background: var(--deep);
+    padding: 18px 24px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+  }
+  header .logo {
+    font-family: 'Playfair Display', serif;
+    color: var(--gold);
+    font-size: 1.6rem;
+    font-weight: 700;
+    letter-spacing: 1px;
+  }
+  header .logo span { color: white; font-weight: 400; }
+  header .tagline {
+    color: var(--muted);
+    font-size: 0.75rem;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    margin-left: auto;
+  }
+
+  /* HERO */
+  .hero {
+    background: linear-gradient(135deg, var(--deep) 0%, #2D1F0A 60%, #3D2A10 100%);
+    padding: 48px 24px 40px;
+    text-align: center;
+    position: relative;
+    overflow: hidden;
+  }
+  .hero::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: radial-gradient(ellipse at 70% 50%, rgba(212,168,67,0.12) 0%, transparent 70%);
+  }
+  .hero h1 {
+    font-family: 'Playfair Display', serif;
+    font-size: 2rem;
+    color: white;
+    line-height: 1.2;
+    position: relative;
+  }
+  .hero h1 em {
+    color: var(--gold);
+    font-style: italic;
+  }
+  .hero p {
+    color: rgba(255,255,255,0.6);
+    margin-top: 10px;
+    font-size: 0.9rem;
+    letter-spacing: 0.5px;
+    position: relative;
+  }
+
+  /* SECTION TITLES */
+  .section-title {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.1rem;
+    color: var(--muted);
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    padding: 28px 20px 12px;
+    border-bottom: 1px solid rgba(139,115,85,0.2);
+    margin: 0 16px;
+  }
+
+  /* TOUR CARDS */
+  .tours-grid {
+    padding: 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+
+  .tour-card {
+    background: white;
+    border-radius: 16px;
+    overflow: hidden;
+    box-shadow: 0 2px 12px rgba(26,18,8,0.08);
+    cursor: pointer;
+    transition: transform 0.2s, box-shadow 0.2s;
+    border: 2px solid transparent;
+  }
+  .tour-card:hover { transform: translateY(-2px); box-shadow: 0 8px 24px rgba(26,18,8,0.12); }
+  .tour-card.selected { border-color: var(--terracotta); }
+  .tour-card.full { opacity: 0.6; cursor: not-allowed; }
+
+  .card-header {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    padding: 16px;
+  }
+  .card-emoji {
+    font-size: 2rem;
+    width: 52px;
+    height: 52px;
+    background: var(--sand);
+    border-radius: 12px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+  }
+  .card-info { flex: 1; }
+  .card-name {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.05rem;
+    font-weight: 700;
+    color: var(--deep);
+  }
+  .card-category {
+    font-size: 0.7rem;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin-top: 2px;
+  }
+  .card-price {
+    text-align: right;
+    flex-shrink: 0;
+  }
+  .price-adult {
+    font-weight: 600;
+    font-size: 1.1rem;
+    color: var(--terracotta);
+  }
+  .price-child {
+    font-size: 0.72rem;
+    color: var(--muted);
+    margin-top: 2px;
+  }
+
+  .card-footer {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 10px 16px 14px;
+    border-top: 1px solid var(--sand);
+  }
+  .spots-bar {
+    flex: 1;
+    margin-right: 12px;
+  }
+  .spots-text {
+    font-size: 0.75rem;
+    color: var(--muted);
+    margin-bottom: 4px;
+  }
+  .bar-bg {
+    height: 4px;
+    background: var(--sand);
+    border-radius: 2px;
+    overflow: hidden;
+  }
+  .bar-fill {
+    height: 100%;
+    border-radius: 2px;
+    background: var(--success);
+    transition: width 0.3s;
+  }
+  .bar-fill.low { background: var(--terracotta); }
+  .spots-badge {
+    font-size: 0.75rem;
+    font-weight: 600;
+    padding: 4px 10px;
+    border-radius: 20px;
+    background: var(--sand);
+    color: var(--deep);
+    white-space: nowrap;
+  }
+  .spots-badge.full-badge {
+    background: #fde8e8;
+    color: #c0392b;
+  }
+
+  /* BOOKING FORM */
+  .booking-panel {
+    display: none;
+    background: white;
+    margin: 0 16px 16px;
+    border-radius: 16px;
+    padding: 20px;
+    box-shadow: 0 4px 20px rgba(26,18,8,0.1);
+    border-top: 3px solid var(--terracotta);
+  }
+  .booking-panel.visible { display: block; }
+
+  .booking-panel h3 {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.1rem;
+    color: var(--deep);
+    margin-bottom: 16px;
+  }
+
+  .form-row {
+    margin-bottom: 14px;
+  }
+  .form-row label {
+    display: block;
+    font-size: 0.75rem;
+    font-weight: 500;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin-bottom: 6px;
+  }
+  .form-row input, .form-row select {
+    width: 100%;
+    padding: 12px 14px;
+    border: 1.5px solid var(--sand);
+    border-radius: 10px;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 0.95rem;
+    color: var(--deep);
+    background: var(--cream);
+    outline: none;
+    transition: border-color 0.2s;
+  }
+  .form-row input:focus, .form-row select:focus {
+    border-color: var(--terracotta);
+  }
+
+  .persons-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr 1fr;
+    gap: 10px;
+  }
+  .person-box {
+    background: var(--cream);
+    border: 1.5px solid var(--sand);
+    border-radius: 10px;
+    padding: 10px;
+    text-align: center;
+  }
+  .person-box label {
+    font-size: 0.65rem;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    color: var(--muted);
+    display: block;
+    margin-bottom: 6px;
+  }
+  .person-box .sub-label {
+    font-size: 0.6rem;
+    color: var(--muted);
+    opacity: 0.7;
+    margin-bottom: 4px;
+  }
+  .counter {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+  }
+  .counter button {
+    width: 28px;
+    height: 28px;
+    border: none;
+    background: var(--terracotta);
+    color: white;
+    border-radius: 50%;
+    font-size: 1rem;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: background 0.2s;
+  }
+  .counter button:hover { background: var(--deep); }
+  .counter span {
+    font-weight: 600;
+    font-size: 1.1rem;
+    min-width: 20px;
+    text-align: center;
+  }
+
+  .summary-box {
+    background: var(--sand);
+    border-radius: 10px;
+    padding: 14px;
+    margin: 16px 0;
+  }
+  .summary-row {
+    display: flex;
+    justify-content: space-between;
+    font-size: 0.85rem;
+    margin-bottom: 4px;
+    color: var(--deep);
+  }
+  .summary-row.total {
+    border-top: 1px solid rgba(139,115,85,0.3);
+    margin-top: 8px;
+    padding-top: 8px;
+    font-weight: 700;
+    font-size: 1rem;
+  }
+  .summary-row .spots-info {
+    font-size: 0.75rem;
+    color: var(--muted);
+  }
+
+  .btn-book {
+    width: 100%;
+    padding: 16px;
+    background: var(--terracotta);
+    color: white;
+    border: none;
+    border-radius: 12px;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 1rem;
+    font-weight: 600;
+    letter-spacing: 0.5px;
+    cursor: pointer;
+    transition: background 0.2s, transform 0.1s;
+  }
+  .btn-book:hover { background: var(--deep); }
+  .btn-book:active { transform: scale(0.98); }
+  .btn-book:disabled { background: var(--muted); cursor: not-allowed; }
+
+  /* DATE PICKER */
+  .date-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+  }
+
+  /* SUCCESS */
+  .success-overlay {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: rgba(26,18,8,0.85);
+    z-index: 200;
+    align-items: center;
+    justify-content: center;
+    padding: 24px;
+  }
+  .success-overlay.show { display: flex; }
+  .success-box {
+    background: white;
+    border-radius: 20px;
+    padding: 32px 24px;
+    text-align: center;
+    max-width: 360px;
+    width: 100%;
+  }
+  .success-icon {
+    font-size: 3rem;
+    margin-bottom: 16px;
+  }
+  .success-box h2 {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.4rem;
+    color: var(--deep);
+    margin-bottom: 8px;
+  }
+  .success-box p {
+    color: var(--muted);
+    font-size: 0.9rem;
+    margin-bottom: 20px;
+    line-height: 1.5;
+  }
+  .success-box .ref {
+    background: var(--sand);
+    border-radius: 8px;
+    padding: 10px;
+    font-weight: 700;
+    color: var(--terracotta);
+    font-size: 1.1rem;
+    letter-spacing: 2px;
+    margin-bottom: 20px;
+  }
+  .btn-close {
+    background: var(--deep);
+    color: white;
+    border: none;
+    padding: 12px 32px;
+    border-radius: 10px;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 0.95rem;
+    cursor: pointer;
+  }
+
+  /* LOADING */
+  .loading { text-align: center; padding: 20px; color: var(--muted); }
+
+  /* ERROR */
+  .error-msg {
+    background: #fde8e8;
+    color: #c0392b;
+    padding: 10px 14px;
+    border-radius: 8px;
+    font-size: 0.85rem;
+    margin-bottom: 12px;
+    display: none;
+  }
+  .error-msg.show { display: block; }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="logo">EXIM <span>tours</span></div>
+  <div class="tagline">Agadir • Maroko</div>
+</header>
+
+<div class="hero">
+  <h1>Odkryj <em>piękno Maroka</em><br>z nami</h1>
+  <p>Wybierz wycieczkę i zarezerwuj online</p>
+</div>
+
+<div id="toursContainer">
+  <div class="loading">Ładowanie wycieczek...</div>
+</div>
+
+<!-- BOOKING FORM -->
+<div class="booking-panel" id="bookingPanel">
+  <h3 id="bookingTitle">Rezerwacja</h3>
+  <div class="error-msg" id="errorMsg"></div>
+
+  <div class="date-row">
+    <div class="form-row">
+      <label>Data wycieczki</label>
+      <input type="date" id="tourDate">
+    </div>
+    <div class="form-row">
+      <label>Hotel</label>
+      <input type="text" id="hotelName" placeholder="Nazwa hotelu">
+    </div>
+  </div>
+
+  <div class="form-row">
+    <label>Imię i nazwisko</label>
+    <input type="text" id="guestName" placeholder="Jan Kowalski">
+  </div>
+
+  <div class="form-row">
+    <label>Numer pokoju</label>
+    <input type="text" id="roomNumber" placeholder="np. 214">
+  </div>
+
+  <div class="form-row">
+    <label>Liczba osób</label>
+    <div class="persons-row">
+      <div class="person-box">
+        <label>Dorośli</label>
+        <div class="sub-label">13+ lat</div>
+        <div class="counter">
+          <button onclick="changeCount('adults', -1)">−</button>
+          <span id="adultsCount">1</span>
+          <button onclick="changeCount('adults', 1)">+</button>
+        </div>
+      </div>
+      <div class="person-box">
+        <label>Dzieci</label>
+        <div class="sub-label">2–12 lat (75%)</div>
+        <div class="counter">
+          <button onclick="changeCount('children', -1)">−</button>
+          <span id="childrenCount">0</span>
+          <button onclick="changeCount('children', 1)">+</button>
+        </div>
+      </div>
+      <div class="person-box">
+        <label>Niemowlęta</label>
+        <div class="sub-label">0–2 lat (gratis)</div>
+        <div class="counter">
+          <button onclick="changeCount('infants', -1)">−</button>
+          <span id="infantsCount">0</span>
+          <button onclick="changeCount('infants', 1)">+</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="summary-box" id="summaryBox">
+    <div class="summary-row">
+      <span>Dorośli</span>
+      <span id="sumAdults">—</span>
+    </div>
+    <div class="summary-row">
+      <span>Dzieci (75%)</span>
+      <span id="sumChildren">—</span>
+    </div>
+    <div class="summary-row">
+      <span>Niemowlęta</span>
+      <span>Gratis</span>
+    </div>
+    <div class="summary-row spots-info">
+      <span>Zajmowane miejsca</span>
+      <span id="sumSpots">—</span>
+    </div>
+    <div class="summary-row total">
+      <span>Razem</span>
+      <span id="sumTotal">—</span>
+    </div>
+  </div>
+
+  <button class="btn-book" id="btnBook" onclick="submitBooking()">
+    Zarezerwuj →
+  </button>
+</div>
+
+<!-- SUCCESS -->
+<div class="success-overlay" id="successOverlay">
+  <div class="success-box">
+    <div class="success-icon">🎉</div>
+    <h2>Rezerwacja przyjęta!</h2>
+    <p id="successText">Twoja rezerwacja została zapisana. Do zobaczenia!</p>
+    <div class="ref" id="successRef">—</div>
+    <button class="btn-close" onclick="closeSuccess()">Gotowe</button>
+  </div>
+</div>
+
+<script>
+// ============================================================
+// KONFIGURACJA — wpisz tutaj ID swojego Google Sheet
+// ============================================================
+const SHEET_ID = 'TWOJE_SHEET_ID_TUTAJ';
+const SHEET_NAME = 'Rezerwacje';
+const GOOGLE_SCRIPT_URL = 'TWOJ_GOOGLE_SCRIPT_URL_TUTAJ';
+// ============================================================
+
+const TOURS = [
+  // Premium
+  { id: 'marrakesz-premium', name: 'Marrakesz Premium', category: 'Premium / Całodniowa', emoji: '🏰', price: 120, maxSpots: 16 },
+  { id: 'marrakesz-classic', name: 'Marrakesz Classic', category: 'Premium / Całodniowa', emoji: '🕌', price: 75, maxSpots: 40 },
+  { id: 'taroudant', name: 'Taroudant & Tiout', category: 'Premium / Całodniowa', emoji: '🌴', price: 65, maxSpots: 16 },
+  // Relax
+  { id: 'tamri-sunset', name: 'Tamri Sunset', category: 'Krajobraz & Relax', emoji: '🌅', price: 45, maxSpots: 16 },
+  { id: 'rejs', name: 'Rejs Łodzią', category: 'Krajobraz & Relax', emoji: '⛵', price: 55, maxSpots: 16 },
+  { id: 'quady', name: 'Quady', category: 'Krajobraz & Relax', emoji: '🏍️', price: 59, maxSpots: 16 },
+  { id: 'wielbłady', name: 'Wielbłądy', category: 'Krajobraz & Relax', emoji: '🐪', price: 30, maxSpots: 16 },
+  // Agadir
+  { id: 'city-tour', name: 'Agadir City Tour', category: 'Agadir & Rodzinne', emoji: '🏙️', price: 25, maxSpots: 16 },
+  { id: 'crocoparc', name: 'Crocoparc', category: 'Agadir & Rodzinne', emoji: '🐊', price: 25, maxSpots: 16 },
+  { id: 'hammam', name: 'Hammam', category: 'Agadir & Rodzinne', emoji: '🛁', price: 40, maxSpots: 16 },
+  { id: 'wieczor', name: 'Wieczór Marokański', category: 'Agadir & Rodzinne', emoji: '🎭', price: 55, maxSpots: 16 },
+];
+
+// Symulowane zajęte miejsca (w prawdziwej wersji z Google Sheets)
+const bookedSpots = {};
+TOURS.forEach(t => bookedSpots[t.id] = Math.floor(Math.random() * (t.maxSpots * 0.6)));
+
+let selectedTour = null;
+let counts = { adults: 1, children: 0, infants: 0 };
+
+function renderTours() {
+  const container = document.getElementById('toursContainer');
+  const categories = [...new Set(TOURS.map(t => t.category))];
+  
+  let html = '';
+  categories.forEach(cat => {
+    html += `<div class="section-title">${cat}</div><div class="tours-grid">`;
+    TOURS.filter(t => t.category === cat).forEach(tour => {
+      const booked = bookedSpots[tour.id] || 0;
+      const remaining = tour.maxSpots - booked;
+      const pct = Math.round((booked / tour.maxSpots) * 100);
+      const isFull = remaining <= 0;
+      const isLow = remaining <= 3 && !isFull;
+      const childPrice = Math.round(tour.price * 0.75);
+      
+      html += `
+        <div class="tour-card ${isFull ? 'full' : ''}" id="card-${tour.id}" onclick="${isFull ? '' : `selectTour('${tour.id}')`}">
+          <div class="card-header">
+            <div class="card-emoji">${tour.emoji}</div>
+            <div class="card-info">
+              <div class="card-name">${tour.name}</div>
+              <div class="card-category">${tour.category}</div>
+            </div>
+            <div class="card-price">
+              <div class="price-adult">${tour.price}€</div>
+              <div class="price-child">Dziecko: ${childPrice}€</div>
+            </div>
+          </div>
+          <div class="card-footer">
+            <div class="spots-bar">
+              <div class="spots-text">${isFull ? 'Brak miejsc' : `Wolne miejsca: ${remaining}`}</div>
+              <div class="bar-bg">
+                <div class="bar-fill ${isLow || isFull ? 'low' : ''}" style="width:${pct}%"></div>
+              </div>
+            </div>
+            <div class="spots-badge ${isFull ? 'full-badge' : ''}">${isFull ? 'Pełne' : remaining + ' miejsc'}</div>
+          </div>
+        </div>`;
+    });
+    html += '</div>';
+  });
+  container.innerHTML = html;
+}
+
+function selectTour(id) {
+  // Deselect previous
+  if (selectedTour) {
+    document.getElementById('card-' + selectedTour)?.classList.remove('selected');
+  }
+  selectedTour = id;
+  document.getElementById('card-' + id)?.classList.add('selected');
+  
+  const tour = TOURS.find(t => t.id === id);
+  document.getElementById('bookingTitle').textContent = `Rezerwacja: ${tour.name}`;
+  
+  const panel = document.getElementById('bookingPanel');
+  panel.classList.add('visible');
+  panel.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  
+  // Set min date to tomorrow
+  const tomorrow = new Date();
+  tomorrow.setDate(tomorrow.getDate() + 1);
+  document.getElementById('tourDate').min = tomorrow.toISOString().split('T')[0];
+  
+  updateSummary();
+}
+
+function changeCount(type, delta) {
+  const booked = bookedSpots[selectedTour] || 0;
+  const tour = TOURS.find(t => t.id === selectedTour);
+  const remaining = tour ? tour.maxSpots - booked : 0;
+  
+  const totalPeople = counts.adults + counts.children; // infants don't take seats
+  
+  if (delta > 0 && (type === 'adults' || type === 'children')) {
+    if (totalPeople >= remaining) return; // no more spots
+  }
+  
+  counts[type] = Math.max(type === 'adults' ? 1 : 0, counts[type] + delta);
+  document.getElementById(type + 'Count').textContent = counts[type];
+  updateSummary();
+}
+
+function updateSummary() {
+  if (!selectedTour) return;
+  const tour = TOURS.find(t => t.id === selectedTour);
+  const childPrice = Math.round(tour.price * 0.75);
+  const totalSpots = counts.adults + counts.children;
+  const totalCost = (counts.adults * tour.price) + (counts.children * childPrice);
+  
+  document.getElementById('sumAdults').textContent = `${counts.adults} × ${tour.price}€ = ${counts.adults * tour.price}€`;
+  document.getElementById('sumChildren').textContent = `${counts.children} × ${childPrice}€ = ${counts.children * childPrice}€`;
+  document.getElementById('sumSpots').textContent = `${totalSpots} miejsc`;
+  document.getElementById('sumTotal').textContent = `${totalCost}€`;
+}
+
+async function submitBooking() {
+  const errorEl = document.getElementById('errorMsg');
+  errorEl.classList.remove('show');
+  
+  const date = document.getElementById('tourDate').value;
+  const hotel = document.getElementById('hotelName').value.trim();
+  const name = document.getElementById('guestName').value.trim();
+  const room = document.getElementById('roomNumber').value.trim();
+  
+  if (!date || !hotel || !name || !room) {
+    errorEl.textContent = 'Proszę uzupełnić wszystkie pola.';
+    errorEl.classList.add('show');
+    return;
+  }
+  
+  const tour = TOURS.find(t => t.id === selectedTour);
+  const childPrice = Math.round(tour.price * 0.75);
+  const totalCost = (counts.adults * tour.price) + (counts.children * childPrice);
+  const totalSpots = counts.adults + counts.children;
+  
+  const btn = document.getElementById('btnBook');
+  btn.disabled = true;
+  btn.textContent = 'Zapisywanie...';
+  
+  const ref = 'EX' + Date.now().toString().slice(-6);
+  
+  // W prawdziwej wersji tutaj wysyłamy do Google Apps Script
+  // Na razie symulacja:
+  await new Promise(r => setTimeout(r, 1200));
+  bookedSpots[selectedTour] = (bookedSpots[selectedTour] || 0) + totalSpots;
+  
+  btn.disabled = false;
+  btn.textContent = 'Zarezerwuj →';
+  
+  // Show success
+  document.getElementById('successText').textContent = 
+    `${name} | ${tour.name} | ${new Date(date).toLocaleDateString('pl-PL')} | Hotel: ${hotel}, pok. ${room}`;
+  document.getElementById('successRef').textContent = ref;
+  document.getElementById('successOverlay').classList.add('show');
+  
+  // Update card
+  renderTours();
+  document.getElementById('bookingPanel').classList.remove('visible');
+  selectedTour = null;
+  counts = { adults: 1, children: 0, infants: 0 };
+  ['adults','children','infants'].forEach(t => document.getElementById(t+'Count').textContent = t==='adults'?1:0);
+}
+
+function closeSuccess() {
+  document.getElementById('successOverlay').classList.remove('show');
+}
+
+// Init
+renderTours();
+
+// Set today's date as default
+const today = new Date();
+today.setDate(today.getDate() + 1);
+document.getElementById('tourDate').value = today.toISOString().split('T')[0];
+</script>
+</body>
+</html>
